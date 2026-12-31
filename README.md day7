@@ -1,1 +1,8 @@
-
+Emergency Location Share App
+​One New Thing Learned: Browser Geolocation API and graceful error handling.
+​What it does
+​Allows users to set a trusted contact number and share an emergency location. When triggered, it grabs GPS coordinates, generates a Google Maps link, and displays location accuracy and timestamp.
+​How to use
+​1. Open the web page in your browser.
+​2. Enter your number and trusted contact number.
+​3. Click "Share My Location" in an emergency to generate the Google Maps link.
