@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Emergency Location Share</title>
+  <style>
+    body { font-family: sans-serif; margin: 20px; max-width: 400px; }
+    input { display: block; width: 100%; margin-bottom: 10px; padding: 10px; }
+    button { width: 100%; padding: 12px; background: #ff4757; color: white; border: none; cursor: pointer; font-size: 16px; font-weight: bold; }
+    #status { margin-top: 10px; color: #555; }
+    .hidden { display: none; }
+    .actions { margin-top: 15px; }
+    .actions a, .actions button { display: block; margin-bottom: 10px; text-align: center; padding: 10px; text-decoration: none; color: blue; background: #f1f2f6; }
+  </style>
+</head>
+<body>
+
+  <h2>Emergency Location Share</h2>
+
+  <input type="text" id="myNum" placeholder="My Phone Number (e.g. +91...)">
+  <input type="text" id="trustedNum" placeholder="Trusted Contact Number (e.g. +91...)">
+
+  <button onclick="shareLocation()">Share My Location (SOS)</button>
+
+  <p id="status"></p>
+
+  <div id="result" class="hidden">
+    <p><strong>Latitude:</strong> <span id="lat"></span></p>
+    <p><strong>Longitude:</strong> <span id="lng"></span></p>
+    <p><strong>Accuracy:</strong> <span id="acc"></span> meters</p>
+    <p><strong>Time:</strong> <span id="time"></span></p>
+  </div>
+
+  <div id="actions" class="actions hidden">
+    <a id="mapLink" href="#" target="_blank">Open in Google Maps</a>
+    <button onclick="whatsappShare()">Share via WhatsApp</button>
+  </div>
+
+  <script>
+    let currentMapUrl = "";
+    let myNumber = "";
+    let trustedNumber = "";
+
+    function shareLocation() {
+      const status = document.getElementById('status');
+      const result = document.getElementById('result');
+      const actions = document.getElementById('actions');
+
+      status.innerText = "Getting GPS location...";
+      result.classList.add('hidden');
+      actions.classList.add('hidden');
+
+      if (!navigator.geolocation) {
+        status.innerText = "Geolocation is not supported by your browser.";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude.toFixed(6);
+          const lng = position.coords.longitude.toFixed(6);
+          const acc = position.coords.accuracy.toFixed(1);
+          const time = new Date(position.timestamp).toLocaleTimeString();
+
+          document.getElementById('lat').innerText = lat;
+          document.getElementById('lng').innerText = lng;
+          document.getElementById('acc').innerText = acc;
+          document.getElementById('time').innerText = time;
+
+          currentMapUrl = https://www.google.com/maps?q=${lat},${lng};
+          document.getElementById('mapLink').href = currentMapUrl;
+
+          status.innerText = "Location ready!";
+          result.classList.remove('hidden');
+          actions.classList.remove('hidden');
+
+          myNumber = document.getElementById('myNum').value || "Me";
+          trustedNumber = document.getElementById('trustedNum').value || "Trusted";
+        },
+        (error) => {
+          if (error.code === 1) {
+            status.innerText = "Location permission denied. Please allow location access in your browser.";
+          } else if (error.code === 2) {
+            status.innerText = "Location unavailable. Please check your network.";
+          } else {
+            status.innerText = "Request timed out. Please try again.";
+          }
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function whatsappShare() {
+      const text = encodeURIComponent(Emergency! I need help. From: ${myNumber}\nMy Location: ${currentMapUrl});
+      const waUrl = https://wa.me/?text=${text};
+      window.open(waUrl, '_blank');
+    }
+  </script>
+</body>
+</html>
